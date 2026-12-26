@@ -1,4 +1,4 @@
-\# drug-response-predictor
+# drug-response-predictor
 
 
 
@@ -6,7 +6,7 @@ Predicting drug sensitivity in cancer cell lines from gene expression, and testi
 
 
 
-\# The question
+## The question
 
 
 
@@ -15,7 +15,7 @@ Two questions, in order:
 
 
 1. Does basal gene expression predict how sensitive a cancer cell line is to a given drug? 
-2. if it does, do the genes the model relies on include the drug's known molecular target? 
+2. If it does, do the genes the model relies on include the drug's known molecular target? 
 
 
 
@@ -23,7 +23,7 @@ The second question is the interesting one. A model that predicts sensitivity wi
 
 
 
-\## Data
+## Data
 
 
 
@@ -31,11 +31,11 @@ Genomics of Drug Sensitivity in Cancer (GDSC2), from https://www.cancerrxgene.or
 
 
 
-\-Fitted dose-response: one LN\_IC50 per cell line per drug.
+-Fitted dose-response: one LN\_IC50 per cell line per drug.
 
 &#x20;LN\_IC50 is the natural log of the half-maximal inhibitory concentration; lower means more sensitive.
 
-\-RMA-normalised basal expression: \~17,000 genes across cell lines.
+-RMA-normalised basal expression: \~17,000 genes across cell lines.
 
 
 
@@ -47,35 +47,35 @@ Focus drugs: lapatinib (EGFR/HER2) and erlotinib (EGFR), chosen because their ta
 
 
 
-\## Method
+## Method
 
 
 
-\-Feature selection: the 2,000 most variable genes across cell lines. 
+-Feature selection: the 2,000 most variable genes across cell lines. 
 
-\-Scaling applied inside the cross-validation pipeline, not before it, so that no test-fold information reaches the fitted scaler. 
+-Scaling applied inside the cross-validation pipeline, not before it, so that no test-fold information reaches the fitted scaler. 
 
-\-Models compared against a mean-prediction baseline: Elastic Net, random forest, gradient boosting, and an MLP.
+-Models compared against a mean-prediction baseline: Elastic Net, random forest, gradient boosting, and an MLP.
 
-\-Metrics: RMSE and Pearson correlation between predicted and observed ln(IC50), from 5-fold cross-validation. 
+-Metrics: RMSE and Pearson correlation between predicted and observed ln(IC50), from 5-fold cross-validation. 
 
-\-Interpretation: SHAP values on the fitted tree model, then checking where the drug's known targets rank among the contributing genes. 
-
-
-
-\## Status
+-Interpretation: SHAP values on the fitted tree model, then checking where the drug's known targets rank among the contributing genes. 
 
 
 
-\-\[x] Repository and plan 
+## Status
 
-\-\[ ] Join and exploratory figures
 
-\-\[ ] Model comparison table
 
-\-\[ ] SHAP and target recovery 
+-[x] Repository and plan 
 
-\-\[ ] v1.0
+-[ ] Join and exploratory figures
+
+-[ ] Model comparison table
+
+-[ ] SHAP and target recovery 
+
+-[ ] v1.0
 
 
 
@@ -83,11 +83,11 @@ Results will be reported whichever way they come out, including if no model beat
 
 
 
-\## How to run it
+## How to run it
 
 
 
-&#x20;  bash
+```bash
 
 conda env create -f environment.yml
 
@@ -95,11 +95,11 @@ conda activate drug-response
 
 jupyter lab notebooks/
 
-&#x20;  
+```
 
 
 
-\## License
+## License
 
 
 
