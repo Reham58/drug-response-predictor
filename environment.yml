@@ -1,0 +1,14 @@
+name: drug-response
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - scipy
+  - scikit-learn
+  - matplotlib
+  - seaborn
+  - shap
+  - jupyterlab
+  - pip
