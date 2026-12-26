@@ -86,16 +86,14 @@ Results will be reported whichever way they come out, including if no model beat
 \## How to run it
 
 
-
-&#x20;  bash
+```bash
 
 conda env create -f environment.yml
 
 conda activate drug-response
 
 jupyter lab notebooks/
-
-&#x20;  
+```  
 
 
 
