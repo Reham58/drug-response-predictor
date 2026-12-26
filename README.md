@@ -13,10 +13,12 @@ The second question is the interesting one. A model that predicts sensitivity wi
 
 ## Data
 
-Genomics of Drug Sensitivity in Cancer (GDSC2), from https://www.cancerrxgene.org/downloads
+Genomics of Drug Sensitivity in Cancer (GDSC2), from the Sanger Cell Model Passports: https://cellmodelpassports.sanger.ac.uk/downloads
 
 - Fitted dose-response: one LN_IC50 per cell line per drug. LN_IC50 is the natural log of the half-maximal inhibitory concentration; lower means more sensitive.
 - RMA-normalised basal expression: ~17,000 genes across cell lines.
+
+The GDSC data was previously distributed from cancerrxgene.org, which no longer serves downloads. It is now part of the Sanger DepMap and reached through the Cell Model Passports Drug Sensitivity Data and Expression Data files.
 
 The two tables are joined on COSMIC cell line ID. Sample sizes after the join are reported per drug in the results, because the overlap differs by the drug and it determines what can be concluded.
 
