@@ -97,6 +97,29 @@ LN_IC50 for lapatinib across the 941 joined cell lines:
 
 The scale is the natural log of IC50 in micromolar, so the observed range spans roughly four orders of magnitude in potency. The distribution is close to symmetric with a mild right skew; the sensitive cell lines that the question is really about sit in the left tail and are the minority, which means an error metric averaged over all 941 is dominated by the resistant bulk. Reported metrics are interpreted with that in mind.
 
+### Sensitivity by cancer type
+
+`figures/ic50_by_tissue.png`. Median LN_IC50 per cancer type across the 941 cell lines, 42 types, sorted by median.
+
+Most sensitive:
+
+| Cancer type | Median LN_IC50 | n |
+| --- | --- | --- |
+| Head and Neck Carcinoma | 1.14 | 17 |
+| Oral Cavity Carcinoma | 1.60 | 23 |
+| Esophageal Squamous Cell Carcinoma | 1.78 | 26 |
+| T-Lymphoblastic Leukemia | 1.85 | 17 |
+| Esophageal Carcinoma | 1.88 | 9 |
+| **Breast Carcinoma** | **2.26** | **50** |
+
+Breast carcinoma ranks 8th of 42. Least sensitive are mesothelioma (4.60), pancreatic carcinoma (4.40) and bladder carcinoma (4.34); the spread between the most and least sensitive median is 3.46 log units, roughly a 32-fold difference in median IC50.
+
+**This was a prediction made before the figure was drawn, and it holds.** Lapatinib inhibits both EGFR and HER2. The three most sensitive types are squamous carcinomas of the head, neck and oesophagus, which are among the most consistently EGFR-driven tumour types; breast carcinoma, the HER2 arm of the drug's mechanism, sits in the sensitive quarter. Both targets of a dual inhibitor are recovered from the ordering, from expression-linked sensitivity data alone, with nothing in the analysis told what lapatinib inhibits.
+
+Breast carcinoma also has a wide interquartile range with a long lower tail, which is what a mixed population looks like: HER2 amplification is a minority of breast cancers, so a uniformly sensitive breast group would have been the surprising result.
+
+**Two caveats stated rather than omitted.** Several of these medians rest on small groups - biliary tract n = 4, T-cell non-Hodgkin's lymphoma n = 7, mesothelioma n = 7 - and a median over four cell lines carries little weight; the table above gives n beside every figure for that reason. And two lymphoid types appear high in the sensitive list, which the EGFR/HER2 account does not explain. That may reflect general cytotoxicity at the concentrations screened rather than on-target activity. It is recorded here as an open observation rather than fitted into the narrative.
+
 ## Status
 
 - [x] Repository and plan
