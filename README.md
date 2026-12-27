@@ -1,6 +1,6 @@
 # drug-response-predictor
 
-Predicting drug sensitivity in cancer cell lines from gene expression, and testing whether the model rediscovers the drug's known target.
+Predicting drug sensitivity in cancer cell lines from gene expression, and testing whether the model rediscovers the drug's known target. The expression model and its baselines are complete; the SHAP target-recovery analysis is not.
 
 ## The question
 
@@ -16,7 +16,7 @@ The second question is the interesting one. A model that predicts sensitivity wi
 Genomics of Drug Sensitivity in Cancer (GDSC2), from the Sanger Cell Model Passports: https://cellmodelpassports.sanger.ac.uk/downloads
 
 - Fitted dose-response: `GDSC2_fitted_dose_response_27Oct23.xlsx` (21.1 MB), downloaded 27 December 2026. One LN_IC50 per cell line per drug; LN_IC50 is the natural log of the half-maximal inhibitory concentration, and lower means more sensitive.
-- Basal expression: RNA-seq from Cell Model Passports. The older GDSC distribution used RMA-normalised microarray data; the current portal serves RNA-seq instead, so the normalisation differs from what older papers using this dataset describe.
+- Basal expression: `rnaseq_merged_20260323.zip` (1.20 GB), RNA-seq from Cell Model Passports, RSEM TPM. The older GDSC distribution used RMA-normalised microarray data; the current portal serves RNA-seq instead, so the normalisation differs from what older papers using this dataset describe.
 - Model annotation: `model_list_20260921.csv` (932 KB), the cell line table carrying tissue, cancer type and the cross-references between identifier systems.
 
 The GDSC data was previously distributed from cancerrxgene.org, which no longer serves downloads. It is now part of the Sanger DepMap and reached through the Cell Model Passports Drug Sensitivity Data and Expression Data files.
@@ -28,6 +28,8 @@ Sample sizes after the join are reported per drug below, because the overlap dif
 Focus drugs: lapatinib (EGFR/HER2) and erlotinib (EGFR), chosen because their targets are known in advance, which makes question 2 a test with a right answer rather than an exploration.
 
 ## Method
+
+*The design in full. The Status list below records what is built.*
 
 - Feature selection: the 2,000 most variable genes across cell lines.
 - Scaling applied inside the cross-validation pipeline, not before it, so that no test-fold information reaches the fitted scaler.
@@ -95,13 +97,13 @@ LN_IC50 for lapatinib across the 941 joined cell lines:
 | Min | -2.639 |
 | Max | 7.850 |
 
-The scale is the natural log of IC50 in micromolar, so the observed range spans roughly four orders of magnitude in potency. The distribution is close to symmetric with a mild right skew; the sensitive cell lines that the question is really about sit in the left tail and are the minority, which means an error metric averaged over all 941 is dominated by the resistant bulk. Reported metrics are interpreted with that in mind.
+The scale is the natural log of IC50 in micromolar, so the observed range spans between four and five orders of magnitude in potency (10.5 natural-log units, 4.6 powers of ten). The distribution is close to symmetric with a mild right skew; the sensitive cell lines that the question is really about sit in the left tail and are the minority, which means an error metric averaged over all 941 is dominated by the resistant bulk. Reported metrics are interpreted with that in mind.
 
 ### Sensitivity by cancer type
 
 `figures/ic50_by_tissue.png`. Median LN_IC50 per cancer type across the 941 cell lines, 42 types, sorted by median.
 
-Most sensitive:
+The five most sensitive types, with breast carcinoma added for comparison (ranks 6 and 7 omitted):
 
 | Cancer type | Median LN_IC50 | n |
 | --- | --- | --- |
