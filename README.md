@@ -120,6 +120,26 @@ Breast carcinoma also has a wide interquartile range with a long lower tail, whi
 
 **Two caveats stated rather than omitted.** Several of these medians rest on small groups - biliary tract n = 4, T-cell non-Hodgkin's lymphoma n = 7, mesothelioma n = 7 - and a median over four cell lines carries little weight; the table above gives n beside every figure for that reason. And two lymphoid types appear high in the sensitive list, which the EGFR/HER2 account does not explain. That may reflect general cytotoxicity at the concentrations screened rather than on-target activity. It is recorded here as an open observation rather than fitted into the narrative.
 
+## Feature selection
+
+The 2,000 most variable genes across the 941 cell lines, of 41,144 available. A gene with the same expression everywhere cannot explain differences in anything, and 41,144 features against 941 samples is far more unknowns than equations.
+
+Whether the drug's own targets survive the cut was checked before any model was fitted, because the project's second question asks whether the model recovers them:
+
+| Gene | Variance rank | In top 2,000 |
+| --- | --- | --- |
+| KRT5 | 58 | yes |
+| EGFR | 244 | yes |
+| ERBB3 | 312 | yes |
+| ERBB2 | 1,243 | yes |
+| TP53 | 4,282 | **no** |
+
+**ERBB2 survives at rank 1,243.** HER2 is one of lapatinib's two targets and it sits in the bottom half of the selected set. A threshold of 1,000 genes rather than 2,000 would have removed it before modelling, with no error raised, and the HER2 half of the target-recovery question would have become unanswerable by construction. The threshold is therefore reported as a choice the result depends on, not as a detail.
+
+**TP53 is excluded, and that is the method working as designed rather than a fault.** TP53 acts through mutation rather than through expression level, so its transcript varies little between cell lines whose p53 function differs completely. Variance ranking selects genes that vary, which is not the same as genes that matter. This feature set is structurally blind to genes whose importance is not transcriptional, and any conclusion about which genes drive sensitivity is a conclusion about variably expressed genes only.
+
+**KRT5 ranks 58th**, among the most variable genes in the panel. Keratin 5 is a basal and squamous marker, and the same squamous signal independently places head and neck, oral cavity and oesophageal carcinomas at the sensitive end of the figure above.
+
 ## Status
 
 - [x] Repository and plan
@@ -127,7 +147,7 @@ Breast carcinoma also has a wide interquartile range with a long lower tail, whi
 - [x] Expression data joined; 941 cell lines for lapatinib
 - [x] Sensitivity by cancer type
 - [ ] PCA, and the Broad/Sanger batch check
-- [ ] Feature selection
+- [x] Feature selection: 2,000 most variable genes; both targets retained
 - [ ] Model comparison table
 - [ ] SHAP and target recovery
 - [ ] v1.0
