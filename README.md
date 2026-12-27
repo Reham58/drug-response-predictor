@@ -124,7 +124,10 @@ Breast carcinoma also has a wide interquartile range with a long lower tail, whi
 
 - [x] Repository and plan
 - [x] Dose-response data downloaded and characterised
-- [ ] Join and exploratory figures
+- [x] Expression data joined; 941 cell lines for lapatinib
+- [x] Sensitivity by cancer type
+- [ ] PCA, and the Broad/Sanger batch check
+- [ ] Feature selection
 - [ ] Model comparison table
 - [ ] SHAP and target recovery
 - [ ] v1.0
