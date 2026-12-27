@@ -1,6 +1,6 @@
 # drug-response-predictor
 
-Predicting drug sensitivity in cancer cell lines from gene expression, and testing whether the model rediscovers the drug's known target. The expression model and its baselines are complete; the SHAP target-recovery analysis is not.
+Predicting drug sensitivity in cancer cell lines from gene expression, and testing whether the model rediscovers the drug's known target. The model comparison and its baselines are complete; the SHAP target-recovery analysis is not.
 
 ## The question
 
@@ -176,19 +176,27 @@ Haematological lines are not expected to depend on EGFR or HER2 signalling, so t
 
 **The model comparison therefore includes a lineage-only baseline** - a predictor using nothing but whether a cell line is haematological or solid. Any expression model that does not clearly beat it has learned lineage rather than pharmacology, and the mean baseline alone would not have revealed that.
 
-## Model comparison - Elastic Net
+## Model comparison
 
 5-fold cross-validation (`KFold(5, shuffle=True, random_state=0)`), out-of-fold predictions via `cross_val_predict`, on the 2,000 most variable genes.
 
 | Model | RMSE | Pearson r | p | Non-converged fits |
 | --- | --- | --- | --- | --- |
-| **Elastic Net** | **1.371** | **0.489** | 1.3e-57 | 0 |
-| Lineage only | 1.558 | 0.125 | 1.2e-04 | 0 |
-| Mean baseline | 1.572 | -0.063 | 0.052 | 0 |
+| **Random forest** | **1.363** | **0.505** | 5.9e-62 | 0 |
+| Elastic Net | 1.371 | 0.489 | 1.3e-57 | 0 |
+| MLP | 1.504 | 0.416 | 1.2e-40 | 0 |
+| Lineage only | 1.556 | 0.137 | 2.5e-05 | 0 |
+| Mean baseline | 1.572 | -0.063 | 5.2e-02 | 0 |
 
-**Expression predicts lapatinib sensitivity, and it is not predicting lineage.** Elastic Net reduces RMSE 12.8% against the mean baseline and 12.0% against the lineage-only baseline, with a correlation of 0.489 between observed and out-of-fold predicted LN_IC50 - roughly 24% of the variance in sensitivity accounted for.
+Lineage here is the cancer-type label, haematological against solid, covering 161 of the 941 cell lines - close to but not identical with the 164-line PC1 cluster described above, which is why this figure differs slightly from a PC1-based split.
 
-**The lineage confounder turned out to be weak.** Knowing only whether a cell line is haematological or solid gives r = 0.125 and an RMSE 0.9% better than predicting the mean. The lineage split is real and visible in the leading principal component, but it carries little of the predictive signal; the expression model is doing something substantially more than detecting tissue of origin. That conclusion is only available because the baseline was built and measured rather than assumed in either direction.
+**Expression predicts lapatinib sensitivity, and it is not predicting lineage.** The best model reduces RMSE 13.3% against the mean baseline and 12.4% against the lineage-only baseline, with a correlation of 0.505 between observed and out-of-fold predicted LN_IC50 - roughly a quarter of the variance in sensitivity accounted for (r-squared 25.5%).
+
+**Random forest and Elastic Net are not meaningfully separated.** The random forest leads on RMSE, but by 0.008 - 0.58% of the Elastic Net figure, and half of one percent of a standard deviation. At n = 941 that is not a gap worth interpreting, and nothing here supports calling a tree model better than a linear one on this problem. Both reach much the same place by different routes.
+
+**The MLP is the weakest of the three learned models**, 9.7% worse on RMSE than Elastic Net while still beating the mean by 4.3%. With 2,000 features against 941 samples and no architecture search, a network has far more parameters than the data constrains; this is the expected outcome, not a surprising one.
+
+**The lineage confounder turned out to be weak.** Knowing only whether a cell line is haematological or solid gives r = 0.137 and an RMSE 1.0% better than predicting the mean - 1.9% of the variance. The lineage split is real and visible in the leading principal component, but it carries little of the predictive signal; the expression models are doing something substantially more than detecting tissue of origin. That conclusion is only available because the baseline was built and measured rather than assumed in either direction.
 
 **The mean baseline's correlation is the scale for reading the others.** A constant prediction should correlate with nothing, and r = -0.063 is noise - but at n = 941 that noise reaches p = 0.052. Alongside the PCA result above, it is a second reminder in the same analysis that at this sample size a p-value near 0.05 establishes almost nothing on its own.
 
@@ -209,7 +217,8 @@ The non-converged count is reported in the table so that a clean run is visible 
 - [x] PCA and the Broad/Sanger batch check; lineage confounder identified
 - [x] Feature selection: 2,000 most variable genes; both targets retained
 - [x] Elastic Net, lineage and mean baselines
-- [ ] Random forest, gradient boosting, MLP
+- [x] Random forest and MLP
+- [ ] Gradient boosting
 - [ ] SHAP and target recovery
 - [ ] v1.0
 
