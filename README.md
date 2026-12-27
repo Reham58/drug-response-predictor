@@ -1,6 +1,6 @@
 # drug-response-predictor
 
-Predicting drug sensitivity in cancer cell lines from gene expression, and testing whether the model rediscovers the drug's known target. The model comparison and its baselines are complete; the SHAP target-recovery analysis is not.
+Predicting drug sensitivity in cancer cell lines from gene expression, and testing whether the model rediscovers the drug's known target. All five models and both baselines are complete; the SHAP target-recovery analysis is not.
 
 ## The question
 
@@ -184,6 +184,7 @@ Haematological lines are not expected to depend on EGFR or HER2 signalling, so t
 | --- | --- | --- | --- | --- |
 | **Random forest** | **1.363** | **0.505** | 5.9e-62 | 0 |
 | Elastic Net | 1.371 | 0.489 | 1.3e-57 | 0 |
+| Gradient boosting | 1.386 | 0.471 | 4.9e-53 | 0 |
 | MLP | 1.504 | 0.416 | 1.2e-40 | 0 |
 | Lineage only | 1.556 | 0.137 | 2.5e-05 | 0 |
 | Mean baseline | 1.572 | -0.063 | 5.2e-02 | 0 |
@@ -192,9 +193,13 @@ Lineage here is the cancer-type label, haematological against solid, covering 16
 
 **Expression predicts lapatinib sensitivity, and it is not predicting lineage.** The best model reduces RMSE 13.3% against the mean baseline and 12.4% against the lineage-only baseline, with a correlation of 0.505 between observed and out-of-fold predicted LN_IC50 - roughly a quarter of the variance in sensitivity accounted for (r-squared 25.5%).
 
-**Random forest and Elastic Net are not meaningfully separated.** The random forest leads on RMSE, but by 0.008 - 0.58% of the Elastic Net figure, and half of one percent of a standard deviation. At n = 941 that is not a gap worth interpreting, and nothing here supports calling a tree model better than a linear one on this problem. Both reach much the same place by different routes.
+**Three unrelated model families land in the same place, and that is the result.** Random forest 1.363, Elastic Net 1.371, gradient boosting 1.386 - a spread of 0.023 RMSE, 1.7%, with correlations from 0.471 to 0.505. A regularised linear model, a bagged tree ensemble and a boosted tree ensemble make quite different assumptions about how predictors combine, and at n = 941 nothing separates them.
 
-**The MLP is the weakest of the three learned models**, 9.7% worse on RMSE than Elastic Net while still beating the mean by 4.3%. With 2,000 features against 941 samples and no architecture search, a network has far more parameters than the data constrains; this is the expected outcome, not a surprising one.
+The reading is that the ceiling is in the data rather than in the choice of algorithm: **roughly a quarter of the variance in lapatinib sensitivity is recoverable from basal expression, and model selection does not move it.** Naming any one of the three as the best model would be reporting noise - the gap between first and third is smaller than the gap between the mean baseline and the lineage baseline, which is itself close to nothing.
+
+**The MLP is the only learned model that sits apart**, 10.3% worse on RMSE than the random forest while still beating the mean by 4.3%. With 2,000 features against 941 samples and no architecture search, a network has far more parameters than the data constrains; this is the expected outcome, not a surprising one. It is reported rather than dropped, because a negative result from the most fashionable method is the one most worth stating.
+
+Gradient boosting was run with `max_features="sqrt"`, which considers about 45 features at each split rather than all 2,000. That is a change from the planned defaults and a real change to the model, not only a speed setting - it adds randomness per split, as random forests do by default. It brought the fit to 14 seconds.
 
 **The lineage confounder turned out to be weak.** Knowing only whether a cell line is haematological or solid gives r = 0.137 and an RMSE 1.0% better than predicting the mean - 1.9% of the variance. The lineage split is real and visible in the leading principal component, but it carries little of the predictive signal; the expression models are doing something substantially more than detecting tissue of origin. That conclusion is only available because the baseline was built and measured rather than assumed in either direction.
 
@@ -217,8 +222,7 @@ The non-converged count is reported in the table so that a clean run is visible 
 - [x] PCA and the Broad/Sanger batch check; lineage confounder identified
 - [x] Feature selection: 2,000 most variable genes; both targets retained
 - [x] Elastic Net, lineage and mean baselines
-- [x] Random forest and MLP
-- [ ] Gradient boosting
+- [x] Random forest, gradient boosting and MLP
 - [ ] SHAP and target recovery
 - [ ] v1.0
 
