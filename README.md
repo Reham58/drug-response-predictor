@@ -21,9 +21,9 @@ Genomics of Drug Sensitivity in Cancer (GDSC2), from the Sanger Cell Model Passp
 
 The GDSC data was previously distributed from cancerrxgene.org, which no longer serves downloads. It is now part of the Sanger DepMap and reached through the Cell Model Passports Drug Sensitivity Data and Expression Data files.
 
-**Identifiers.** This GDSC2 release carries no `COSMIC_ID` column; cell lines are keyed by `SANGER_MODEL_ID`, with `CELL_LINE_NAME` alongside it. Older descriptions of this dataset, including earlier drafts of this README, assume a COSMIC join. The model annotation table cross-references both, so either route is available; the one actually used is recorded here once the join has been run and its surviving sample size measured.
+**Identifiers.** This GDSC2 release carries no `COSMIC_ID` column. Cell lines are keyed by `SANGER_MODEL_ID` (SIDM...), and the RNA-seq matrix uses the same identifier for its columns, so the two tables join directly on it with no cross-reference table needed. Older descriptions of this dataset assume a COSMIC join; that route still exists through the model annotation file, but it is unnecessary here.
 
-Sample sizes after the join are reported per drug in the results, because the overlap differs by drug and determines what can be concluded.
+Sample sizes after the join are reported per drug below, because the overlap differs by drug and determines what can be concluded.
 
 Focus drugs: lapatinib (EGFR/HER2) and erlotinib (EGFR), chosen because their targets are known in advance, which makes question 2 a test with a right answer rather than an exploration.
 
@@ -58,6 +58,44 @@ Coverage for the candidate focus drugs, all EGFR-family inhibitors:
 **Sample size is not a constraint on this project.** Each candidate drug was screened against essentially the whole panel - 955 to 966 of 969 cell lines - so the number that survives into modelling is set by the overlap with the expression data, not by the drug screen. These figures are stated before any result is known, so that every later claim can be read against the n it was computed on.
 
 The table also carries `CANCER_TYPE` and `PUTATIVE_TARGET` directly, which supplies the tissue labels for the stratified figures and the known-target list that question 2 is checked against.
+
+## After the join
+
+The RNA-seq matrix is 41,145 genes across 1,898 cell lines (RSEM TPM, wide format). One gene symbol appears twice and the first occurrence is kept, leaving 41,144 unique symbols. Joined to the dose-response table on `SANGER_MODEL_ID` with an inner join:
+
+| Drug | Screened | With expression |
+| --- | --- | --- |
+| Lapatinib | 966 | **941** |
+| Afatinib | 966 | 941 |
+| Gefitinib | 958 | 933 |
+| Erlotinib | 955 | 930 |
+
+**After joining on Sanger model ID, 941 cell lines had both expression and lapatinib response.** Of the 1,898 cell lines with expression, 957 were never screened against lapatinib and drop out; only 25 of the 966 screened cell lines lack expression data.
+
+### Batch structure
+
+The expression data is not from one laboratory. Each cell line's RNA-seq comes from either the Broad or the Sanger, recorded in the `data_source` header row of the matrix:
+
+| | Broad | Sanger |
+| --- | --- | --- |
+| All cell lines | 1,203 | 695 |
+| In the lapatinib join | 544 | 397 |
+
+The two sources are present in similar proportion before and after the join, so the join does not select for one of them. They remain a potential batch effect: different library preparation and sequencing between centres produces systematic differences unrelated to biology. Whether the leading principal components separate `data_source` rather than tissue is checked explicitly in the exploratory analysis, and the result is reported either way.
+
+### Response distribution
+
+LN_IC50 for lapatinib across the 941 joined cell lines:
+
+| | |
+| --- | --- |
+| Mean | 3.196 |
+| Median | 3.024 |
+| Std | 1.572 |
+| Min | -2.639 |
+| Max | 7.850 |
+
+The scale is the natural log of IC50 in micromolar, so the observed range spans roughly four orders of magnitude in potency. The distribution is close to symmetric with a mild right skew; the sensitive cell lines that the question is really about sit in the left tail and are the minority, which means an error metric averaged over all 941 is dominated by the resistant bulk. Reported metrics are interpreted with that in mind.
 
 ## Status
 
