@@ -174,6 +174,30 @@ Haematological lines are not expected to depend on EGFR or HER2 signalling, so t
 
 **The model comparison therefore includes a lineage-only baseline** - a predictor using nothing but whether a cell line is haematological or solid. Any expression model that does not clearly beat it has learned lineage rather than pharmacology, and the mean baseline alone would not have revealed that.
 
+## Model comparison - Elastic Net
+
+5-fold cross-validation (`KFold(5, shuffle=True, random_state=0)`), out-of-fold predictions via `cross_val_predict`, on the 2,000 most variable genes.
+
+| Model | RMSE | Pearson r | p | Non-converged fits |
+| --- | --- | --- | --- | --- |
+| **Elastic Net** | **1.371** | **0.489** | 1.3e-57 | 0 |
+| Lineage only | 1.558 | 0.125 | 1.2e-04 | 0 |
+| Mean baseline | 1.572 | -0.063 | 0.052 | 0 |
+
+**Expression predicts lapatinib sensitivity, and it is not predicting lineage.** Elastic Net reduces RMSE 12.8% against the mean baseline and 12.0% against the lineage-only baseline, with a correlation of 0.489 between observed and out-of-fold predicted LN_IC50 - roughly 24% of the variance in sensitivity accounted for.
+
+**The lineage confounder turned out to be weak.** Knowing only whether a cell line is haematological or solid gives r = 0.125 and an RMSE 0.9% better than predicting the mean. The lineage split is real and visible in the leading principal component, but it carries little of the predictive signal; the expression model is doing something substantially more than detecting tissue of origin. That conclusion is only available because the baseline was built and measured rather than assumed in either direction.
+
+**The mean baseline's correlation is the scale for reading the others.** A constant prediction should correlate with nothing, and r = -0.063 is noise - but at n = 941 that noise reaches p = 0.052. Alongside the PCA result above, it is a second reminder in the same analysis that at this sample size a p-value near 0.05 establishes almost nothing on its own.
+
+### Convergence
+
+The first attempt used the planned `max_iter=5000` and produced `ConvergenceWarning: Objective did not converge` on every inner fit, with duality gaps of 0.14 to 0.49 against tolerances of 0.115 to 0.129 - close, but not converged. The figures above come from a re-run with `max_iter=50000`, `eps=1e-2` and `selection="random"`, which converged cleanly on every fit.
+
+`tol` was deliberately left at its default. Raising it to 1e-3 would have pushed the tolerance above every observed duality gap and silenced the warnings without improving a single fit. Restricting the alpha path with `eps=1e-2` is a different matter: it removes the near-unregularised fits that both fail to converge and would never be selected by cross-validation at 2,000 features against 941 samples.
+
+The non-converged count is reported in the table so that a clean run is visible as clean rather than assumed.
+
 ## Status
 
 - [x] Repository and plan
@@ -182,7 +206,8 @@ Haematological lines are not expected to depend on EGFR or HER2 signalling, so t
 - [x] Sensitivity by cancer type
 - [x] PCA and the Broad/Sanger batch check; lineage confounder identified
 - [x] Feature selection: 2,000 most variable genes; both targets retained
-- [ ] Model comparison table
+- [x] Elastic Net, lineage and mean baselines
+- [ ] Random forest, gradient boosting, MLP
 - [ ] SHAP and target recovery
 - [ ] v1.0
 
