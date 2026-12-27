@@ -218,8 +218,10 @@ Results will be reported whichever way they come out, including if no model beat
 ```bash
 conda env create -f environment.yml
 conda activate drug-response
-jupyter lab notebooks/
+jupyter lab
 ```
+
+The analysis currently runs in Colab against the GDSC2 dose-response file and the Cell Model Passports RNA-seq matrix, both linked under Data above. The notebook is not yet committed; it is added when the model comparison is complete.
 
 ## License
 
