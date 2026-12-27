@@ -15,12 +15,15 @@ The second question is the interesting one. A model that predicts sensitivity wi
 
 Genomics of Drug Sensitivity in Cancer (GDSC2), from the Sanger Cell Model Passports: https://cellmodelpassports.sanger.ac.uk/downloads
 
-- Fitted dose-response: one LN_IC50 per cell line per drug. LN_IC50 is the natural log of the half-maximal inhibitory concentration; lower means more sensitive.
-- RMA-normalised basal expression: ~17,000 genes across cell lines.
+- Fitted dose-response: `GDSC2_fitted_dose_response_27Oct23.xlsx` (21.1 MB), downloaded 27 December 2026. One LN_IC50 per cell line per drug; LN_IC50 is the natural log of the half-maximal inhibitory concentration, and lower means more sensitive.
+- Basal expression: RNA-seq from Cell Model Passports. The older GDSC distribution used RMA-normalised microarray data; the current portal serves RNA-seq instead, so the normalisation differs from what older papers using this dataset describe.
+- Model annotation: `model_list_20260921.csv` (932 KB), the cell line table carrying tissue, cancer type and the cross-references between identifier systems.
 
 The GDSC data was previously distributed from cancerrxgene.org, which no longer serves downloads. It is now part of the Sanger DepMap and reached through the Cell Model Passports Drug Sensitivity Data and Expression Data files.
 
-The two tables are joined on COSMIC cell line ID. Sample sizes after the join are reported per drug in the results, because the overlap differs by the drug and it determines what can be concluded.
+**Identifiers.** This GDSC2 release carries no `COSMIC_ID` column; cell lines are keyed by `SANGER_MODEL_ID`, with `CELL_LINE_NAME` alongside it. Older descriptions of this dataset, including earlier drafts of this README, assume a COSMIC join. The model annotation table cross-references both, so either route is available; the one actually used is recorded here once the join has been run and its surviving sample size measured.
+
+Sample sizes after the join are reported per drug in the results, because the overlap differs by drug and determines what can be concluded.
 
 Focus drugs: lapatinib (EGFR/HER2) and erlotinib (EGFR), chosen because their targets are known in advance, which makes question 2 a test with a right answer rather than an exploration.
 
@@ -32,9 +35,34 @@ Focus drugs: lapatinib (EGFR/HER2) and erlotinib (EGFR), chosen because their ta
 - Metrics: RMSE and Pearson correlation between predicted and observed ln(IC50), from 5-fold cross-validation.
 - Interpretation: SHAP values on the fitted tree model, then checking where the drug's known targets rank among the contributing genes.
 
+## What is in the dose-response table
+
+Measured 27 December 2026, before any modelling.
+
+| | |
+| --- | --- |
+| Rows | 242,036 |
+| Columns | 16 |
+| Drugs | 286 |
+| Cell lines | 969 |
+
+Coverage for the candidate focus drugs, all EGFR-family inhibitors:
+
+| Drug | Cell lines tested |
+| --- | --- |
+| Lapatinib | 966 |
+| Afatinib | 966 |
+| Gefitinib | 958 |
+| Erlotinib | 955 |
+
+**Sample size is not a constraint on this project.** Each candidate drug was screened against essentially the whole panel - 955 to 966 of 969 cell lines - so the number that survives into modelling is set by the overlap with the expression data, not by the drug screen. These figures are stated before any result is known, so that every later claim can be read against the n it was computed on.
+
+The table also carries `CANCER_TYPE` and `PUTATIVE_TARGET` directly, which supplies the tissue labels for the stratified figures and the known-target list that question 2 is checked against.
+
 ## Status
 
 - [x] Repository and plan
+- [x] Dose-response data downloaded and characterised
 - [ ] Join and exploratory figures
 - [ ] Model comparison table
 - [ ] SHAP and target recovery
