@@ -140,13 +140,47 @@ Whether the drug's own targets survive the cut was checked before any model was 
 
 **KRT5 ranks 58th**, among the most variable genes in the panel. Keratin 5 is a basal and squamous marker, and the same squamous signal independently places head and neck, oral cavity and oesophageal carcinomas at the sensitive end of the figure above.
 
+## PCA, the batch check, and a lineage confounder
+
+`figures/pca_batch_check.png`. PCA on the 2,000 selected genes, standardised, 50 components retained (68.8% of total variance).
+
+### The batch effect is detectable but minor
+
+Point-biserial correlation between each leading component and the sequencing centre:
+
+| Component | Variance explained | r with centre | p |
+| --- | --- | --- | --- |
+| PC1 | 18.4% | +0.050 | 0.12 |
+| PC2 | 10.9% | +0.084 | 0.0098 |
+| PC3 | 7.9% | -0.045 | 0.17 |
+| PC4 | 2.9% | +0.223 | 4.4e-12 |
+| PC5 | 2.2% | -0.186 | 8.6e-09 |
+
+The three components carrying the most variance show no meaningful association with sequencing centre, and two of them are not significant at all. Where the centre is detectable - PC4 and PC5 - those components carry 5.1% of the variance between them. Broad and Sanger samples are visibly intermixed throughout the PC1/PC2 plane.
+
+Effect sizes are reported beside the p-values deliberately. At n = 941, PC2's p of 0.0098 corresponds to a correlation of 0.084, meaning the sequencing centre accounts for 0.7% of that component. Significance at this sample size distinguishes an effect from zero; it does not establish that the effect matters.
+
+**Conclusion: no batch correction applied.** The data is analysed as it stands, and this check is the justification.
+
+### PC1 separates haematological from solid tumours
+
+The leading component, at 18.4% of variance, splits the panel into two clearly separated groups. The smaller group has 164 cell lines, and the ten most common cancer types in it are all haematological: B-cell non-Hodgkin's lymphoma (36), acute myeloid leukaemia (29), B-lymphoblastic leukaemia (20), T-lymphoblastic leukaemia (17), plasma cell myeloma (15), Burkitt's lymphoma (13), and others.
+
+Median lapatinib LN_IC50 is **2.53 in the haematological group against 3.24 in the rest** - a difference of 0.71 log units, about 0.45 of a standard deviation, with blood cancer lines the more sensitive.
+
+**This is a confounder, and it is the one that most affects how any model result here should be read.** The dominant axis of expression variation separates blood from solid tumours, and that same split carries real information about lapatinib sensitivity. A model can therefore predict sensitivity well by detecting lineage, without using anything about EGFR or HER2 biology.
+
+Haematological lines are not expected to depend on EGFR or HER2 signalling, so this is unlikely to be on-target activity. It also explains an observation recorded earlier, before the cause was known: two lymphoid cancer types appeared high in the sensitivity ranking, which the EGFR/HER2 account could not accommodate.
+
+**The model comparison therefore includes a lineage-only baseline** - a predictor using nothing but whether a cell line is haematological or solid. Any expression model that does not clearly beat it has learned lineage rather than pharmacology, and the mean baseline alone would not have revealed that.
+
 ## Status
 
 - [x] Repository and plan
 - [x] Dose-response data downloaded and characterised
 - [x] Expression data joined; 941 cell lines for lapatinib
 - [x] Sensitivity by cancer type
-- [ ] PCA, and the Broad/Sanger batch check
+- [x] PCA and the Broad/Sanger batch check; lineage confounder identified
 - [x] Feature selection: 2,000 most variable genes; both targets retained
 - [ ] Model comparison table
 - [ ] SHAP and target recovery
