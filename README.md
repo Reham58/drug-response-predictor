@@ -234,6 +234,8 @@ jupyter lab
 
 The analysis currently runs in Colab against the GDSC2 dose-response file and the Cell Model Passports RNA-seq matrix, both linked under Data above. The notebook is not yet committed; it is added when the model comparison is complete.
 
+**Versions.** Every figure reported here was produced on Python 3.13.18, pandas 2.2.3, numpy 2.4.6, scikit-learn 1.6.1 and scipy 1.16.3. `environment.yml` pins those versions rather than taking the latest, because unpinned it resolved to pandas 3.1.2 - a major release in which Copy-on-Write and the dedicated string dtype became the default - and to scikit-learn 1.9.1, three minor versions ahead of the one these results came from. Estimator defaults and solver details can change across such a gap, so the pinned file reproduces the run rather than approximating it. This was checked rather than assumed: on win-64 the pinned environment solves, every package resolves from conda-forge, and `pandas`, `numpy`, `scikit-learn`, `scipy`, `shap` and `matplotlib` all import, reporting exactly the versions above.
+
 ## License
 
 MIT
