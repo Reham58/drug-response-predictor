@@ -55,7 +55,9 @@ The RNA-seq matrix is 41,145 genes across 1,898 cell lines in wide format. One g
 
 941 cell lines have both expression and a lapatinib response. Of the 1,898 with expression, 957 were never screened against lapatinib and drop out; only 25 of the 966 screened lack expression data.
 
-**Rebuilt from scratch on 28 December and the numbers held.** Both source files were re-downloaded to an empty runtime and the pipeline re-run end to end: the duplicate gene symbol, 1,898 expression rows, 966 screened lines, the 941-line join and the 2,000-gene selection all came back identical, and so did the variance ranks of all four genes the target-recovery question depends on - EGFR 244, ERBB3 312, ERBB2 1,243, KRT5 58. Those ranks are the sharpest check available, because each one depends on every upstream step being identical.
+**Rebuilt from scratch on 28 December, and the data pipeline held exactly.** Both source files were re-downloaded to an empty runtime and `notebooks/drug_response_predictor.ipynb` was run end to end: the duplicate gene symbol, 1,898 expression rows, 966 screened lines, the 941-line join and the 2,000-gene selection all came back identical, and so did the variance ranks of all four genes the target-recovery question depends on - EGFR 244, ERBB3 312, ERBB2 1,243, KRT5 58. Those ranks are the sharpest check available, because each one depends on every upstream step being identical.
+
+The models did not all land identically, and the table below reports the committed notebook rather than the earlier session. Random forest moved from RMSE 1.363 / r 0.505 to 1.366 / 0.499 and the MLP's correlation from 0.416 to 0.425; Elastic Net, gradient boosting and both baselines reproduced to three decimals. The differences are smaller than the spread between the three leading models, so nothing in the conclusion moves - but the figures quoted here are the ones the committed code produces, not the ones I happened to see first.
 
 ### Batch structure
 
@@ -163,26 +165,26 @@ So the model comparison includes a **lineage-only baseline** - a predictor using
 
 | Model | RMSE | Pearson r | p | Non-converged fits |
 | --- | --- | --- | --- | --- |
-| **Random forest** | **1.363** | **0.505** | 5.9e-62 | 0 |
+| **Random forest** | **1.366** | **0.499** | 1.6e-60 | 0 |
 | Elastic Net | 1.371 | 0.489 | 1.3e-57 | 0 |
 | Gradient boosting | 1.386 | 0.471 | 4.9e-53 | 0 |
-| MLP | 1.504 | 0.416 | 1.2e-40 | 0 |
+| MLP | 1.504 | 0.425 | 1.2e-42 | 0 |
 | Lineage only | 1.556 | 0.137 | 2.5e-05 | 0 |
 | Mean baseline | 1.572 | -0.063 | 5.2e-02 | 0 |
 
 Lineage here is the cancer-type label, haematological against solid, covering 161 of the 941 lines - close to but not the same as the 164-line PC1 cluster above, which is why this figure differs slightly from a PC1-based split.
 
-**Expression predicts lapatinib sensitivity, and it is not predicting lineage.** The best model cuts RMSE 13.3% against the mean baseline and 12.4% against lineage only, with a correlation of 0.505 between observed and out-of-fold predicted LN_IC50 - roughly a quarter of the variance accounted for, r-squared 25.5%.
+**Expression predicts lapatinib sensitivity, and it is not predicting lineage.** The best model cuts RMSE 13.1% against the mean baseline and 12.2% against lineage only, with a correlation of 0.499 between observed and out-of-fold predicted LN_IC50 - close to a quarter of the variance accounted for, r-squared 24.9%.
 
-**Three unrelated model families land in the same place, and that is the result.** Random forest 1.363, Elastic Net 1.371, gradient boosting 1.386 - a spread of 0.023 RMSE, 1.7%, with correlations from 0.471 to 0.505. A regularised linear model, a bagged tree ensemble and a boosted tree ensemble make quite different assumptions about how predictors combine, and at n = 941 nothing separates them.
+**Three unrelated model families land in the same place, and that is the result.** Random forest 1.366, Elastic Net 1.371, gradient boosting 1.386 - a spread of 0.020 RMSE, 1.5%, with correlations from 0.471 to 0.499. A regularised linear model, a bagged tree ensemble and a boosted tree ensemble make quite different assumptions about how predictors combine, and at n = 941 nothing separates them.
 
-The reading is that the ceiling is in the data rather than in the choice of algorithm. Naming any one of the three as best would be reporting noise: the spread across all three is 0.023 RMSE, about a ninth of the 0.209 that separates the best of them from the mean baseline.
+The reading is that the ceiling is in the data rather than in the choice of algorithm. Naming any one of the three as best would be reporting noise: the spread across all three is 0.020 RMSE, about a tenth of the 0.206 that separates the best of them from the mean baseline.
 
-**The MLP is the only learned model that sits apart**, 10.3% worse on RMSE than the random forest while still beating the mean by 4.3%. With 2,000 features against 941 samples and no architecture search, a network has far more parameters than the data constrains; this is the expected outcome rather than a surprising one, and I report it instead of dropping it, because a negative result from the most fashionable method is the one most worth stating.
+**The MLP is the only learned model that sits apart**, 10.1% worse on RMSE than the random forest while still beating the mean by 4.3%. With 2,000 features against 941 samples and no architecture search, a network has far more parameters than the data constrains; this is the expected outcome rather than a surprising one, and I report it instead of dropping it, because a negative result from the most fashionable method is the one most worth stating.
 
 `figures/mlp_loss.png` is the evidence rather than the assertion. Training loss falls from 4.9 to **0.0022** - the network has effectively memorised 941 samples - while validation R² peaks at **0.1012** inside the first ten epochs and then flattens and drifts slightly down for twenty more. That is overfitting in its plainest form: the model keeps learning the training set long after it has stopped learning anything that generalises. Early stopping fired at epoch 31 of a permitted 2,000, so the best weights came from the peak at epoch 9 and nothing after it improved on that.
 
-The hold-out R² of 0.1012 is a correlation of about 0.32, against the random forest's 0.505. It is not the same quantity as the table above and should not be read against it - this is one 15% validation split carved from a single fit, where the table reports out-of-fold predictions across five folds - but both say the same thing about where this model sits.
+The hold-out R² of 0.1012 is a correlation of about 0.32, against the random forest's 0.499. It is not the same quantity as the table above and should not be read against it - this is one 15% validation split carved from a single fit, where the table reports out-of-fold predictions across five folds - but both say the same thing about where this model sits.
 
 Gradient boosting was run with `max_features="sqrt"`, considering about 45 features at each split rather than all 2,000. That is a change from the planned defaults and a real change to the model and not only a speed setting, since it adds randomness per split as random forests do by default. It brought the fit to 14 seconds.
 
@@ -217,10 +219,10 @@ Results are reported whichever way they come out, including if no model beats th
 ```bash
 conda env create -f environment.yml
 conda activate drug-response
-jupyter lab
+jupyter lab notebooks/drug_response_predictor.ipynb
 ```
 
-The analysis runs in Colab against the GDSC2 dose-response file and the Cell Model Passports RNA-seq matrix, both linked under Data above. The notebook is not committed yet; it goes in when the SHAP analysis is done.
+`notebooks/drug_response_predictor.ipynb` is self-contained: it downloads both source files itself, so it runs from nothing in a fresh Colab runtime, which is where the committed outputs came from. Every figure and every number in this README is produced by it, with one exception - the SHAP analysis is not written yet, and the target-recovery question it answers is still open.
 
 **Versions.** Every figure above was produced on Python 3.13.18, pandas 2.2.3, numpy 2.4.6, scikit-learn 1.6.1 and scipy 1.16.3. `environment.yml` pins those rather than taking the latest, because unpinned it resolved to pandas 3.1.2 - a major release where Copy-on-Write and the dedicated string dtype became the default - and to scikit-learn 1.9.1, three minor versions ahead of the one these results came from. Estimator defaults and solver details can change across that gap, so the pinned file reproduces the run instead of approximating it. I checked rather than assumed: on win-64 the pinned environment solves and every package resolves from conda-forge. That checks the file, not the platform - these figures were produced in Colab, so the linux-64 build is the one they actually came from and it is not the one tested here.
 
