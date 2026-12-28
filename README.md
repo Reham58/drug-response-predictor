@@ -68,7 +68,7 @@ The expression data does not come from one laboratory. Each cell line's RNA-seq 
 | All cell lines | 1,203 | 695 |
 | In the lapatinib join | 544 | 397 |
 
-The two sources sit in similar proportion before and after the join, so the join does not select for one. They remain a potential batch effect, because different library preparation and sequencing between centres produces systematic differences unrelated to biology - which is checked explicitly below rather than assumed away.
+**The join is not centre-neutral.** Broad supplies 63.4% of all cell lines but 57.8% of the joined set, a 5.6-point shift, and on a 2x2 of joined against not-joined by centre that is Fisher p = 7e-07, odds ratio 0.62 - Sanger lines are over-represented among those that survive. The shift is small in absolute terms and I have not corrected for it, but it is a real selection rather than the neutral one I first took it for. Both centres remain a potential batch effect, because different library preparation and sequencing between centres produces systematic differences unrelated to biology - which is checked explicitly below rather than assumed away.
 
 ### Response distribution
 
@@ -99,7 +99,7 @@ The five most sensitive types, with breast carcinoma added for comparison (ranks
 | Esophageal Carcinoma | 1.88 | 9 |
 | **Breast Carcinoma** | **2.26** | **50** |
 
-Breast carcinoma ranks 8th of 42. The least sensitive are mesothelioma at 4.60, pancreatic carcinoma at 4.40 and bladder carcinoma at 4.34, so the spread between most and least sensitive median is 3.46 log units, roughly a 32-fold difference in median IC50.
+Breast carcinoma ranks 8th of 42. The least sensitive are mesothelioma at 4.60, pancreatic carcinoma at 4.40 and bladder carcinoma at 4.34, so the spread between most and least sensitive median is 3.46 log units, roughly a 32-fold difference in median IC50. That figure is anchored on mesothelioma at n = 7, which is exactly the group size the caveat below disowns: taking pancreatic carcinoma at n = 30 as the resistant end instead gives 3.26 log units and 26-fold, which is the number I would defend.
 
 Breast carcinoma also has a wide interquartile range with a long lower tail, which is what a mixed population looks like: HER2 amplification is a minority of breast cancers, so a uniformly sensitive breast group would have been the surprising result.
 
@@ -121,7 +121,7 @@ Whether the drug's own targets survive the cut was checked before any model was 
 
 **ERBB2 survives at rank 1,243.** HER2 is one of lapatinib's two targets and it sits in the bottom half of the selected set, so a threshold of 1,000 genes rather than 2,000 would have removed it before modelling with no error raised, and the HER2 half of the target-recovery question would have become unanswerable by construction. The threshold is a choice the result depends on, not a detail.
 
-**TP53 is excluded, and that is the method working rather than failing.** TP53 acts through mutation rather than through expression level, so its transcript varies little between cell lines whose p53 function differs completely. Variance ranking selects genes that vary, which is not the same as genes that matter, and this feature set is structurally blind to genes whose importance is not transcriptional.
+**TP53 is excluded, and that is the method working rather than failing.** TP53 acts largely through mutation rather than through expression level, so its transcript varies less than its function does between cell lines. That is not the same as not at all: nonsense and frameshift alleles trigger nonsense-mediated decay and do lower the transcript. But point mutations, which are most of TP53's spectrum, leave expression close to untouched while abolishing the protein's activity. Variance ranking selects genes that vary, which is not the same as genes that matter, and this feature set is structurally blind to genes whose importance is not transcriptional.
 
 **KRT5 ranks 58th**, among the most variable genes in the panel. Keratin 5 is a basal and squamous marker, and the same squamous signal independently puts head and neck, oral cavity and oesophageal carcinomas at the sensitive end of the figure above.
 
@@ -184,7 +184,7 @@ The reading is that the ceiling is in the data rather than in the choice of algo
 
 `figures/mlp_loss.png` is the evidence rather than the assertion. Training loss falls from 4.9 to **0.0022** - the network has effectively memorised 941 samples - while validation R² peaks at **0.1012** inside the first ten epochs and then flattens and drifts slightly down for twenty more. That is overfitting in its plainest form: the model keeps learning the training set long after it has stopped learning anything that generalises. Early stopping fired at epoch 31 of a permitted 2,000, so the best weights came from the peak at epoch 9 and nothing after it improved on that.
 
-The hold-out R² of 0.1012 is a correlation of about 0.32, against the random forest's 0.499. It is not the same quantity as the table above and should not be read against it - this is one 15% validation split carved from a single fit, where the table reports out-of-fold predictions across five folds - but both say the same thing about where this model sits.
+The hold-out R² of 0.1012 puts the correlation at **0.32 or better** - √R² is a lower bound on |r|, not an equivalent, since R² also penalises miscalibration - against the random forest's 0.499. It is not the same quantity as the table above and should not be read against it - this is one 15% validation split carved from a single fit, where the table reports out-of-fold predictions across five folds - but both say the same thing about where this model sits.
 
 Gradient boosting was run with `max_features="sqrt"`, considering about 45 features at each split rather than all 2,000. That is a change from the planned defaults and a real change to the model and not only a speed setting, since it adds randomness per split as random forests do by default. It brought the fit to 14 seconds.
 
