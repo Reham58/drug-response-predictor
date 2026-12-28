@@ -55,6 +55,8 @@ The RNA-seq matrix is 41,145 genes across 1,898 cell lines in wide format. One g
 
 941 cell lines have both expression and a lapatinib response. Of the 1,898 with expression, 957 were never screened against lapatinib and drop out; only 25 of the 966 screened lack expression data.
 
+**Rebuilt from scratch on 28 December and the numbers held.** Both source files were re-downloaded to an empty runtime and the pipeline re-run end to end: the duplicate gene symbol, 1,898 expression rows, 966 screened lines, the 941-line join and the 2,000-gene selection all came back identical, and so did the variance ranks of all four genes the target-recovery question depends on - EGFR 244, ERBB3 312, ERBB2 1,243, KRT5 58. Those ranks are the sharpest check available, because each one depends on every upstream step being identical.
+
 ### Batch structure
 
 The expression data does not come from one laboratory. Each cell line's RNA-seq comes from either the Broad or the Sanger, recorded in the `data_source` header row:
@@ -177,6 +179,10 @@ Lineage here is the cancer-type label, haematological against solid, covering 16
 The reading is that the ceiling is in the data rather than in the choice of algorithm. Naming any one of the three as best would be reporting noise: the gap between first and third is smaller than the gap between the mean baseline and the lineage baseline, which is itself close to nothing.
 
 **The MLP is the only learned model that sits apart**, 10.3% worse on RMSE than the random forest while still beating the mean by 4.3%. With 2,000 features against 941 samples and no architecture search, a network has far more parameters than the data constrains; this is the expected outcome rather than a surprising one, and I report it instead of dropping it, because a negative result from the most fashionable method is the one most worth stating.
+
+`figures/mlp_loss.png` is the evidence rather than the assertion. Training loss falls from 4.9 to **0.0022** - the network has effectively memorised 941 samples - while validation R² peaks at **0.1012** inside the first ten epochs and then flattens and drifts slightly down for twenty more. That is overfitting in its plainest form: the model keeps learning the training set long after it has stopped learning anything that generalises. Early stopping fired at epoch 31 of a permitted 2,000, so the best weights came from the peak at epoch 9 and the twenty epochs after it bought nothing.
+
+The hold-out R² of 0.1012 is a correlation of about 0.32, against the random forest's 0.505. It is not the same quantity as the table above and should not be read against it - this is one 15% validation split carved from a single fit, where the table reports out-of-fold predictions across five folds - but both say the same thing about where this model sits.
 
 Gradient boosting was run with `max_features="sqrt"`, considering about 45 features at each split rather than all 2,000. That is a change from the planned defaults and a real change to the model and not only a speed setting, since it adds randomness per split as random forests do by default. It brought the fit to 14 seconds.
 
