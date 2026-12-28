@@ -1,6 +1,6 @@
 # drug-response-predictor
 
-Lapatinib inhibits EGFR and HER2. Sort 42 cancer types by how sensitive their cell lines are to it and the three most sensitive are squamous carcinomas of the head, neck and oesophagus, with breast carcinoma eighth - both arms of a dual inhibitor recovered from expression-linked sensitivity data with nothing in the analysis told what the drug does. That was a prediction made before the figure was drawn, and it is the reason this project is worth running: the answers can be checked.
+Lapatinib inhibits EGFR and HER2. Sort 42 cancer types by how sensitive their cell lines are to it and the three most sensitive are head and neck, oral cavity and oesophageal carcinomas - the third labelled squamous, the other two sharing that epithelial territory without GDSC saying so - with breast carcinoma eighth - both arms of a dual inhibitor recovered from expression-linked sensitivity data with nothing in the analysis told what the drug does. That was a prediction made before the figure was drawn, and it is the reason this project is worth running: the answers can be checked.
 
 Two questions, in order. Does basal gene expression predict how sensitive a cancer cell line is to a given drug, and if it does, do the genes the model leans on include the drug's known target. The second is the interesting one - a model that predicts sensitivity without recovering the mechanism is a black box, where a model that independently finds EGFR important for an EGFR inhibitor has found something checkable.
 
